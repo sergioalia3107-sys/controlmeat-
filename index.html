@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CONTROLMEAT - Sistema de Gestión</title>
+    <style>
+        :root {
+            --primary-red: #d32f2f;
+            --dark-grey: #212121;
+            --light-bg: #f5f5f5;
+            --white: #ffffff;
+            --text-dark: #333;
+            --border: #e0e0e0;
+        }
+
+        .dark-mode {
+            --light-bg: #121212;
+            --white: #1e1e1e;
+            --text-dark: #f5f5f5;
+            --border: #333;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+
+        body { background-color: var(--light-bg); color: var(--text-dark); transition: 0.3s; }
+
+        /* Header & Navigation */
+        header {
+            background-color: var(--dark-grey);
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .menu-btn { font-size: 1.5rem; background: none; border: none; color: white; cursor: pointer; }
+        
+        /* Sidebar Menu */
+        #sidebar {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            width: 280px;
+            height: 100%;
+            background: var(--dark-grey);
+            color: white;
+            transition: 0.3s;
+            padding: 2rem 1rem;
+            z-index: 101;
+            overflow-y: auto;
+        }
+        #sidebar.active { left: 0; }
+        .nav-item { padding: 12px; border-bottom: 1px solid #444; cursor: pointer; display: block; color: white; text-decoration: none; }
+        .nav-sub { padding-left: 20px; font-size: 0.9rem; color: #bbb; }
+
+        /* Grid Home */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            padding: 20px;
+        }
+
+        .module-card {
+            background: var(--white);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            cursor: pointer;
+        }
+
+        .icon-box {
+            background: var(--primary-red);
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 10px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        /* Secciones */
+        .section { display: none; padding: 20px; }
+        .section.active { display: block; }
+
+        /* Tabla y Controles */
+        .controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        input, select, button { padding: 10px; border-radius: 8px; border: 1px solid var(--border); }
+        .btn-red { background: var(--primary-red); color: white; border: none; font-weight: bold; }
+        
+        .table-container { overflow-x: auto; background: var(--white); border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+
+        /* Calculadora */
+        .calc-box { background: var(--white); padding: 20px; border-radius: 12px; max-width: 400px; margin: auto; }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 99;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <button class="menu-btn" onclick="toggleMenu()">☰</button>
+        <h2 onclick="showSection('home')" style="cursor:pointer">VACapp</h2>
+        <button onclick="toggleDarkMode()" style="background:none; border:none; font-size:1.2rem; cursor:pointer">🌓</button>
+    </header>
+
+    <div id="sidebar">
+        <h3>CONTROLMEAT</h3>
+        <div class="nav-item" onclick="showSection('calc')">1. Calculadora Rentabilidad</div>
+        <div class="nav-item nav-sub">1.1 Costo Individual</div>
+        <div class="nav-item" onclick="showSection('productos')">2. Lista de Productos</div>
+        <div class="nav-item">3. Rubros</div>
+        <div class="nav-item">4. Categorías</div>
+        <div class="nav-item" onclick="logout()" style="margin-top: 50px; color: var(--primary-red);">Sali (Admin)</div>
+    </div>
+    <div class="overlay" onclick="toggleMenu()"></div>
+
+    <main id="home" class="section active">
+        <div class="grid-container">
+            <div class="module-card" onclick="showSection('calc')">
+                <div class="icon-box">📊</div>
+                <h4>Calculadora</h4>
+                <p style="font-size: 0.7rem;">Rentabilidad</p>
+            </div>
+            <div class="module-card" onclick="showSection('productos')">
+                <div class="icon-box">🥩</div>
+                <h4>Productos</h4>
+                <p style="font-size: 0.7rem;">Gestión lista</p>
+            </div>
+            <div class="module-card">
+                <div class="icon-box">⚖️</div>
+                <h4>Pesos</h4>
+                <p style="font-size: 0.7rem;">Cargar stock</p>
+            </div>
+            <div class="module-card">
+                <div class="icon-box">📖</div>
+                <h4>Recetas</h4>
+                <p style="font-size: 0.7rem;">Elaborados</p>
+            </div>
+            <div class="module-card">
+                <div class="icon-box">📝</div>
+                <h4>Listas</h4>
+                <p style="font-size: 0.7rem;">Personalizadas</p>
+            </div>
+            <div class="module-card">
+                <div class="icon-box">📈</div>
+                <h4>Historial</h4>
+                <p style="font-size: 0.7rem;">Precios/Rent.</p>
+            </div>
+        </div>
+    </main>
+
+    <section id="productos" class="section">
+        <h3>Gestión de Productos</h3>
+        <div class="controls">
+            <input type="text" id="busqueda" placeholder="Buscar producto..." oninput="filtrarProductos()">
+            <select id="filtroCat" onchange="filtrarProductos()">
+                <option value="todos">Todas las Categorías</option>
+                <option value="carne">Carne Vacuna</option>
+                <option value="pollo">Pollo</option>
+                <option value="cerdo">Cerdo</option>
+            </select>
+            <button class="btn-red" onclick="alert('Funcionalidad: Agregar')">+ Agregar Producto</button>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cód</th>
+                        <th>Descripción</th>
+                        <th>Costo</th>
+                        <th>Precio 1</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaProductos"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="calc" class="section">
+        <div class="calc-box">
+            <h3>Calculadora de Margen</h3>
+            <br>
+            <label>Costo por KG:</label>
+            <input type="number" id="calcCosto" placeholder="0.00" oninput="calcularRentabilidad()">
+            <label>% de Ganancia:</label>
+            <input type="number" id="calcMargen" placeholder="30" value="30" oninput="calcularRentabilidad()">
+            <hr style="margin: 20px 0;">
+            <h4>Precio Sugerido: <span id="resPrecio" style="color:var(--primary-red)">$0</span></h4>
+        </div>
+    </section>
+
+    <script>
+        // DATA INICIAL
+        const DATA = {
+            productos: [
+                { id: 101, desc: "Asado de Tira", cat: "carne", costo: 4500, p1: 6500 },
+                { id: 102, desc: "Vacio", cat: "carne", costo: 5000, p1: 7200 },
+                { id: 201, desc: "Pollo Entero", cat: "pollo", costo: 1800, p1: 2500 },
+                { id: 301, desc: "Chorizo Especial", cat: "cerdo", costo: 3200, p1: 4800 }
+            ]
+        };
+
+        // NAVEGACIÓN
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(id === 'productos') renderProductos(DATA.productos);
+            toggleMenu(false);
+        }
+
+        function toggleMenu(force) {
+            const menu = document.getElementById('sidebar');
+            const overlay = document.querySelector('.overlay');
+            if (force === false) {
+                menu.classList.remove('active');
+                overlay.style.display = 'none';
+            } else {
+                menu.classList.toggle('active');
+                overlay.style.display = menu.classList.contains('active') ? 'block' : 'none';
+            }
+        }
+
+        // RENDERIZADO DE PRODUCTOS
+        function renderProductos(lista) {
+            const tabla = document.getElementById('tablaProductos');
+            tabla.innerHTML = '';
+            lista.forEach(p => {
+                tabla.innerHTML += `
+                    <tr>
+                        <td>${p.id}</td>
+                        <td>${p.desc}</td>
+                        <td>$${p.costo}</td>
+                        <td><strong>$${p.p1}</strong></td>
+                        <td>
+                            <button onclick="eliminarProducto(${p.id})" style="background:none; border:none; cursor:pointer">🗑️</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function filtrarProductos() {
+            const txt = document.getElementById('busqueda').value.toLowerCase();
+            const cat = document.getElementById('filtroCat').value;
+            
+            const filtrados = DATA.productos.filter(p => {
+                const coincideTxt = p.desc.toLowerCase().includes(txt);
+                const coincideCat = cat === 'todos' || p.cat === cat;
+                return coincideTxt && coincideCat;
+            });
+            renderProductos(filtrados);
+        }
+
+        function eliminarProducto(id) {
+            if(confirm('¿Desea eliminar este producto?')) {
+                const index = DATA.productos.findIndex(p => p.id === id);
+                DATA.productos.splice(index, 1);
+                filtrarProductos();
+            }
+        }
+
+        // CALCULADORA
+        function calcularRentabilidad() {
+            const costo = parseFloat(document.getElementById('calcCosto').value) || 0;
+            const margen = parseFloat(document.getElementById('calcMargen').value) || 0;
+            const final = costo * (1 + (margen / 100));
+            document.getElementById('resPrecio').innerText = `$${final.toFixed(2)}`;
+        }
+
+        // MODO OSCURO
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+        }
+
+        function logout() {
+            alert("Saliendo del sistema...");
+            location.reload();
+        }
+    </script>
+</body>
+</html>
